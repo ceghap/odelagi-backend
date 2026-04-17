@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
 using Odelagi.Backend.Data;
 using Odelagi.Backend.Models;
+using Odelagi.Backend.Hubs;
+using Odelagi.Backend.Services;
 
 namespace Odelagi.Backend.Controllers;
 
@@ -10,10 +13,14 @@ namespace Odelagi.Backend.Controllers;
 public class StampsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IHubContext<StaffHub> _hubContext;
+    private readonly ITenantProvider _tenantProvider;
 
-    public StampsController(AppDbContext context)
+    public StampsController(AppDbContext context, IHubContext<StaffHub> hubContext, ITenantProvider tenantProvider)
     {
         _context = context;
+        _hubContext = hubContext;
+        _tenantProvider = tenantProvider;
     }
 
     [HttpPost("request")]
@@ -43,7 +50,17 @@ public class StampsController : ControllerBase
         _context.Stamps.Add(stamp);
         await _context.SaveChangesAsync();
 
-        // TODO in Phase 3: Trigger SignalR Hub here and notify Staff!
+        // 🚀 Push real-time SignalR event to Staff connected for this specific Shop!
+        var tenantIdStr = _tenantProvider.TenantId?.ToString();
+        if (!string.IsNullOrEmpty(tenantIdStr))
+        {
+            await _hubContext.Clients.Group(tenantIdStr).SendAsync("StampRequested", new { 
+                StampId = stamp.Id, 
+                CustomerName = user.Name,
+                CustomerPhone = user.PhoneNumber,
+                RequestedAt = stamp.CreatedAt
+            });
+        }
         
         return Ok(new { Message = "Stamp requested successfully. Please wait for staff approval.", StampId = stamp.Id });
     }

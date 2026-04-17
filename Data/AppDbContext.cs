@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<TenantUser> TenantUsers { get; set; }
     public DbSet<Branch> Branches { get; set; }
     public DbSet<Stamp> Stamps { get; set; }
+    public DbSet<MarketingLog> MarketingLogs { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,6 +49,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Branch>().HasQueryFilter(b => tenantId == null || b.TenantId == tenantId);
         modelBuilder.Entity<TenantSetting>().HasQueryFilter(ts => tenantId == null || ts.TenantId == tenantId);
         modelBuilder.Entity<TenantUser>().HasQueryFilter(tu => tenantId == null || tu.TenantId == tenantId);
+        modelBuilder.Entity<MarketingLog>().HasQueryFilter(ml => tenantId == null || ml.TenantId == tenantId);
         
         // Stamp doesn't have TenantId directly on it. We filter based on Branch.
         modelBuilder.Entity<Stamp>().HasQueryFilter(s => tenantId == null || s.Branch!.TenantId == tenantId);
