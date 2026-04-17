@@ -98,6 +98,50 @@ namespace Odelagi.Backend.Migrations
                     b.ToTable("Tenants");
                 });
 
+            modelBuilder.Entity("Odelagi.Backend.Models.TenantSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RewardDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("RewardThreshold")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("TenantSettings");
+                });
+
+            modelBuilder.Entity("Odelagi.Backend.Models.TenantUser", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CurrentStamps")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalRewardsEarned")
+                        .HasColumnType("integer");
+
+                    b.HasKey("TenantId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TenantUsers");
+                });
+
             modelBuilder.Entity("Odelagi.Backend.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -149,6 +193,36 @@ namespace Odelagi.Backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Branch");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Odelagi.Backend.Models.TenantSetting", b =>
+                {
+                    b.HasOne("Odelagi.Backend.Models.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Odelagi.Backend.Models.TenantUser", b =>
+                {
+                    b.HasOne("Odelagi.Backend.Models.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Odelagi.Backend.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
 
                     b.Navigation("User");
                 });
