@@ -22,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<Branch> Branches { get; set; }
     public DbSet<Stamp> Stamps { get; set; }
     public DbSet<MarketingLog> MarketingLogs { get; set; }
+    public DbSet<Plan> Plans { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,5 +54,11 @@ public class AppDbContext : DbContext
         
         // Stamp doesn't have TenantId directly on it. We filter based on Branch.
         modelBuilder.Entity<Stamp>().HasQueryFilter(s => tenantId == null || s.Branch!.TenantId == tenantId);
+
+        // Seed 2 Default Platform Plans
+        modelBuilder.Entity<Plan>().HasData(
+            new Plan { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "Free Plan", MaxUsers = 100 },
+            new Plan { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Name = "Pro Plan", MaxUsers = 9999999 }
+        );
     }
 }

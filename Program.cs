@@ -13,6 +13,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+builder.Services.AddScoped<IPlanEnforcer, PlanEnforcer>();
 
 // Background Worker & Comms DI
 builder.Services.AddSingleton<BroadcastQueue>();

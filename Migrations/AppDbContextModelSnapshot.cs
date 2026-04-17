@@ -49,6 +49,75 @@ namespace Odelagi.Backend.Migrations
                     b.ToTable("Branches");
                 });
 
+            modelBuilder.Entity("Odelagi.Backend.Models.MarketingLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MessageContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecipientCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("MarketingLogs");
+                });
+
+            modelBuilder.Entity("Odelagi.Backend.Models.Plan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FeaturesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MaxMonthlyBroadcasts")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxUsers")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Plans");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FeaturesJson = "{}",
+                            MaxMonthlyBroadcasts = 0,
+                            MaxUsers = 100,
+                            Name = "Free Plan"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            FeaturesJson = "{}",
+                            MaxMonthlyBroadcasts = 0,
+                            MaxUsers = 9999999,
+                            Name = "Pro Plan"
+                        });
+                });
+
             modelBuilder.Entity("Odelagi.Backend.Models.Stamp", b =>
                 {
                     b.Property<Guid>("Id")
@@ -86,11 +155,16 @@ namespace Odelagi.Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("PlanId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SubdomainPrefix")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
 
                     b.HasIndex("SubdomainPrefix")
                         .IsUnique();
@@ -178,6 +252,17 @@ namespace Odelagi.Backend.Migrations
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("Odelagi.Backend.Models.MarketingLog", b =>
+                {
+                    b.HasOne("Odelagi.Backend.Models.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("Odelagi.Backend.Models.Stamp", b =>
                 {
                     b.HasOne("Odelagi.Backend.Models.Branch", "Branch")
@@ -195,6 +280,15 @@ namespace Odelagi.Backend.Migrations
                     b.Navigation("Branch");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Odelagi.Backend.Models.Tenant", b =>
+                {
+                    b.HasOne("Odelagi.Backend.Models.Plan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId");
+
+                    b.Navigation("Plan");
                 });
 
             modelBuilder.Entity("Odelagi.Backend.Models.TenantSetting", b =>

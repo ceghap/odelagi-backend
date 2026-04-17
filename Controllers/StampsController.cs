@@ -15,12 +15,14 @@ public class StampsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IHubContext<StaffHub> _hubContext;
     private readonly ITenantProvider _tenantProvider;
+    private readonly IPlanEnforcer _planEnforcer;
 
-    public StampsController(AppDbContext context, IHubContext<StaffHub> hubContext, ITenantProvider tenantProvider)
+    public StampsController(AppDbContext context, IHubContext<StaffHub> hubContext, ITenantProvider tenantProvider, IPlanEnforcer planEnforcer)
     {
         _context = context;
         _hubContext = hubContext;
         _tenantProvider = tenantProvider;
+        _planEnforcer = planEnforcer;
     }
 
     [HttpPost("request")]
@@ -38,6 +40,16 @@ public class StampsController : ControllerBase
         if (checkExistingPending)
         {
             return BadRequest("You already have a pending stamp request for this shop.");
+        }
+
+        // 🛑 Enforce Hard Business Tier Limits!
+        try 
+        {
+            await _planEnforcer.EnsureUserCapacityAsync();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(402, new { Message = ex.Message }); // 402 Payment Required
         }
 
         var stamp = new Stamp
